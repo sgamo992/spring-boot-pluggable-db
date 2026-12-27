@@ -1,0 +1,15 @@
+spring:
+  autoconfigure:
+    # This list is not merged with the ones in other files: if redefined elsewhere, repeat it in full
+    exclude:
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+  mongodb:
+    # No default value: the startup must fail if the variable is missing
+    uri: ${MONGO_URI}
+    representation:
+      uuid: standard
+  data:
+    mongodb:
+      auto-index-creation: true
+      representation:
+        big-decimal: decimal128

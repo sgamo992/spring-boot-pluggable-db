@@ -1,0 +1,21 @@
+spring:
+  autoconfigure:
+    # Both are needed: without the second one the Mongo repositories are registered anyway.
+    # This list is not merged with the ones in other files: if redefined elsewhere, repeat it in full.
+    exclude:
+      - org.springframework.boot.mongodb.autoconfigure.MongoAutoConfiguration
+      - org.springframework.boot.data.mongodb.autoconfigure.DataMongoRepositoriesAutoConfiguration
+  # No default values: the startup must fail if a variable is missing
+  datasource:
+    url: ${POSTGRES_URL}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    hikari:
+      # Every instance opens its own pool: size * instances must stay below the limit of the database
+      maximum-pool-size: ${POSTGRES_POOL_SIZE:5}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration/{vendor}

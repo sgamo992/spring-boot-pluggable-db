@@ -1,0 +1,58 @@
+# Databases for local development. Start only the one you need:
+#   docker compose --profile postgres up -d --wait
+#   docker compose --profile mongo up -d --wait
+# Ports are published on the loopback interface only, because credentials are public or missing.
+services:
+  postgres:
+    image: postgres:17
+    profiles: [postgres]
+    environment:
+      POSTGRES_DB: template
+      POSTGRES_USER: template
+      POSTGRES_PASSWORD: template
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: the temporary server used during initialisation listens only on the Unix socket
+      test: [CMD, pg_isready, -h, localhost, -U, template, -d, template]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  mongo:
+    image: mongo:8.0
+    profiles: [mongo]
+    # Transactions work only on a replica set, even with a single node
+    command: [--replSet, rs0]
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    # Declared as a volume by the image but used only by config servers: without this line every new
+    # container would leave an anonymous volume behind
+    tmpfs: /data/configdb
+    healthcheck:
+      # Initiates the replica set only if it does not exist yet, then waits for the node to be primary
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - |
+          try {
+            rs.status();
+          } catch (e) {
+            rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] });
+          }
+          if (!db.hello().isWritablePrimary) {
+            quit(1);
+          }
+      interval: 3s
+      timeout: 10s
+      retries: 20
+
+volumes:
+  postgres-data:
+  mongo-data:

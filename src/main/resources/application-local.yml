@@ -1,0 +1,8 @@
+# Values for the containers of compose.yaml; the credentials are valid only there.
+# These are the variables read by application-postgres.yml and application-mongo.yml. Setting
+# spring.datasource.* here would have no effect, because with "local,postgres" the postgres file is
+# read last. Real environment variables take precedence over these values.
+POSTGRES_URL: jdbc:postgresql://localhost:5432/template
+POSTGRES_USER: template
+POSTGRES_PASSWORD: template
+MONGO_URI: mongodb://localhost:27017/template?directConnection=true
